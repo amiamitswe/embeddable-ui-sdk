@@ -1,0 +1,101 @@
+/* src/styles/banner.css */
+
+.banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--spacing);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 14px;
+  z-index: 999999;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.banner.top {
+  top: 0;
+  animation: slideDown 0.3s ease;
+}
+
+.banner.bottom {
+  bottom: 0;
+  animation: slideUp 0.3s ease;
+}
+
+.banner-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.banner-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.banner-body {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.banner-cta {
+  display: inline-block;
+  padding: 6px 14px;
+  background: var(--on-primary);
+  color: var(--primary);
+  border-radius: calc(var(--border-radius) / 2);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.banner-dismiss {
+  font-size: 20px;
+  color: var(--on-primary);
+  opacity: 0.7;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.banner-dismiss:hover {
+  opacity: 1;
+}
+
+.banner.hiding.top {
+  animation: slideUpOut 0.3s ease forwards;
+}
+
+.banner.hiding.bottom {
+  animation: slideDownOut 0.3s ease forwards;
+}
+
+.banner {
+  pointer-events: auto;
+  /* rest of existing styles... */
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUpOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-100%); }
+}
+
+@keyframes slideDownOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(100%); }
+}

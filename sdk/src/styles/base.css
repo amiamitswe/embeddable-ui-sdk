@@ -1,0 +1,38 @@
+/* src/styles/base.css */
+
+/*
+ * Shadow DOM isolation layer (injected into the shadow root).
+ *
+ * The host element lives in the host page's light DOM, so the page's CSS —
+ * including `* { ... !important }` rules — can target it directly. We neutralise
+ * that with `all: initial !important`. For *important* declarations the cascade
+ * gives a shadow tree's :host rule priority over the outer document, so this
+ * beats even hostile `!important` host CSS on the host element itself.
+ *
+ * `all: initial` also resets every inherited property (color, font-family,
+ * line-height, letter-spacing, ...) at the shadow boundary, so nothing leaks
+ * down into the widgets. Host-page selectors (`*`, `button`, `a`, `div`) never
+ * match elements inside the shadow tree at all, so the widget markup below the
+ * boundary is fully protected and only sees the styles we inject.
+ */
+:host {
+  all: initial !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  z-index: 2147483647 !important;
+  color-scheme: normal !important;
+  font-family: var(--font-family) !important;
+
+  /*
+   * `pointer-events` is an inherited property. Setting it to `none` here means
+   * every descendant inherits `none` by default, so the SDK never silently
+   * blocks clicks on the host page. Each top-level widget (.toast, .banner,
+   * .modal-backdrop) opts back in with `pointer-events: auto`, which works
+   * precisely because host and widgets share one document in Shadow DOM —
+   * the trick that was impossible on the old iframe.
+   */
+  pointer-events: none !important;
+}

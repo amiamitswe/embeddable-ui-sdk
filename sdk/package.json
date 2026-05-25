@@ -1,0 +1,11 @@
+{
+  "name": "sdk",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "devDependencies": {
+    "vite": "^8.0.14"
+  }
+}

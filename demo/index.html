@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merchant Demo — hostile host page</title>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       DELIBERATELY HOSTILE CSS. The three hazards the brief names:
+         1. AGGRESSIVE RESETS       → * { … !important }
+         2. WEIRD FONT-SIZE ON BODY → body { font-size: 26px } + unusual font
+         3. CONFLICTING CLASS NAMES → restyles .toast / .modal / .banner,
+                                       the exact classes the SDK uses internally.
+       If isolation broke, the SDK widgets would inherit all of this. They don't
+       — they render inside a Shadow DOM boundary these rules can't cross.
+  ════════════════════════════════════════════════════════════════════════ -->
+  <style>
+    /* 2 — weird body font-size + an unusual font stack */
+    body {
+      font-size: 26px !important;
+      line-height: 1.2 !important;
+      font-family: Georgia, "Times New Roman", serif !important;
+      color: #b91c1c !important;
+      background: #f4f4f5 !important;
+    }
+
+    /* 1 — aggressive reset on everything, with !important */
+    * {
+      box-sizing: content-box !important;
+      margin: 8px !important;
+      padding: 8px !important;
+      border: 1px solid #d4d4d8 !important;
+    }
+    button { background: #18181b !important; color: #fff !important; font-size: 18px !important; border-radius: 0 !important; }
+    a { color: #2563eb !important; text-decoration: underline !important; }
+
+    /* 3 — conflicting class names: the host restyles the SDK's own classes */
+    .toast, .modal, .modal-backdrop, .banner {
+      background: #fee2e2 !important;
+      color: #991b1b !important;
+      transform: rotate(-1deg) !important;
+    }
+    .modal-backdrop { position: static !important; inset: auto !important; }
+    .toast-title, .modal-title, .banner-title { text-transform: uppercase !important; }
+  </style>
+</head>
+<body>
+
+  <h1>Acme Store</h1>
+  <p>Deliberately hostile CSS: aggressive resets, a weird body font-size, and
+     class names that collide with the SDK's. The widgets render fine anyway.</p>
+
+  <!-- Conflicting class names, made visible: the host's OWN .toast/.modal/.banner.
+       These get restyled by the host CSS; the real SDK widgets do not. -->
+  <h2>Host page's own <code>.toast</code> / <code>.modal</code> / <code>.banner</code></h2>
+  <div class="toast"><span class="toast-title">Host toast</span></div>
+  <div class="modal"><span class="modal-title">Host modal</span></div>
+  <div class="banner"><span class="banner-title">Host banner</span></div>
+
+  <!-- SDK triggers -->
+  <h2>Trigger SDK widgets</h2>
+  <button onclick="triggerToast()">Fire Toast</button>
+  <button onclick="triggerModal()">Fire Modal</button>
+  <button onclick="triggerBanner()">Fire Banner</button>
+  <p id="status"></p>
+
+  <!-- ─── SDK config ─────────────────────────────────────── -->
+  <script>
+    window.YourSdk = window.YourSdk || {};
+    window.YourSdk.config = {
+      theme: {
+        primary: '#7C3AED',
+        onPrimary: '#ffffff',
+        background: '#ffffff',
+        text: '#1f2937',
+        border: '#e5e7eb',
+        fontFamily: 'Inter, system-ui, sans-serif',
+        borderRadius: '12px',
+        spacing: '16px',
+      },
+      labels: { dismiss: 'Close', cta: 'Claim now' },
+    };
+  </script>
+
+  <!-- ─── Load SDK ───────────────────────────────────────── -->
+  <script src="../sdk/dist/sdk.iife.js" data-merchant-id="m_abc123" async></script>
+
+  <!-- ─── Demo logic ─────────────────────────────────────── -->
+  <script>
+    const statusEl = document.getElementById('status');
+    const setStatus = (msg) => { statusEl.textContent = msg; };
+
+    const trigger = async (component, payload) => {
+      setStatus(`Sending ${component}…`);
+      try {
+        const res = await fetch('http://localhost:4000/trigger', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ merchantId: 'm_abc123', component, payload }),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setStatus(`${component} triggered — watch for the widget.`);
+      } catch (e) {
+        setStatus('Could not reach trigger server on :4000 — is it running?');
+      }
+    };
+
+    const triggerToast = () => trigger('toast', {
+      title: 'You earned $5!', body: 'Spend it on your next order',
+      cta: { label: 'Shop now', url: '/products' },
+    });
+    const triggerModal = () => trigger('modal', {
+      title: 'Gift Card Earned!', body: 'You have earned a $10 gift card. Use it on your next order.',
+      cta: { label: 'Claim now', url: '/gift-cards' },
+    });
+    const triggerBanner = () => trigger('banner', {
+      title: 'Free Shipping Today!', body: 'On all orders over $50',
+      position: 'top', cta: { label: 'Shop now', url: '/products' },
+    });
+  </script>
+</body>
+</html>

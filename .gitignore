@@ -1,0 +1,10 @@
+# Dependencies (covers sdk/node_modules and server/node_modules)
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Env / OS noise
+.env
+.DS_Store
